@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BetTrack Pro — Betting Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <!-- ═══════════════════════════════════════════════════════════════
+       SIDEBAR NAVIGATION
+  ═══════════════════════════════════════════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">📊</span>
+          <span class="logo-text">BetTrack <strong>Pro</strong></span>
+        </div>
+        <button
+          class="sidebar-toggle"
+          id="sidebarToggle"
+          aria-label="Toggle sidebar"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+        <ul>
+          <li>
+            <a
+              href="#dashboard"
+              class="nav-link active"
+              data-section="dashboard"
+            >
+              <span class="nav-icon">🏠</span>
+              <span class="nav-label">Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#add-bet" class="nav-link" data-section="add-bet">
+              <span class="nav-icon">➕</span>
+              <span class="nav-label">Add Bet</span>
+            </a>
+          </li>
+          <li>
+            <a href="#history" class="nav-link" data-section="history">
+              <span class="nav-icon">📋</span>
+              <span class="nav-label">History</span>
+            </a>
+          </li>
+          <li>
+            <a href="#analysis" class="nav-link" data-section="analysis">
+              <span class="nav-icon">📈</span>
+              <span class="nav-label">Analysis</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" class="nav-link" data-section="settings">
+              <span class="nav-icon">⚙️</span>
+              <span class="nav-label">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="bankroll-display">
+          <span class="bankroll-label">Current Bankroll</span>
+          <span class="bankroll-value" id="sidebarBankroll">KShs 0.00</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ═══════════════════════════════════════════════════════════════ -->
+    <main class="main-content" id="mainContent">
+      <!-- Mobile top bar -->
+      <header class="topbar">
+        <button class="topbar-toggle" id="topbarToggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="topbar-title" id="topbarTitle">Dashboard</span>
+        <div class="topbar-bankroll">
+          <span id="topbarBankroll">KShs 0.00</span>
+        </div>
+      </header>
+
+      <!-- ─────────────────────────────────────────────────────────────
+         SECTION: DASHBOARD
+    ───────────────────────────────────────────────────────────── -->
+      <section
+        id="dashboard"
+        class="page-section active"
+        aria-label="Dashboard"
+      >
+        <div class="section-header">
+          <h1 class="section-title">Dashboard</h1>
+          <p class="section-subtitle">Your betting performance at a glance</p>
+        </div>
+
+        <!-- Stat cards grid -->
+        <div class="stats-grid">
+          <div class="stat-card" data-color="blue">
+            <div class="stat-card-icon">🎯</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Total Bets</span>
+              <span class="stat-card-value" id="statTotalBets">0</span>
+            </div>
+          </div>
+          <div class="stat-card" data-color="green">
+            <div class="stat-card-icon">✅</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Wins</span>
+              <span class="stat-card-value" id="statWins">0</span>
+            </div>
+          </div>
+          <div class="stat-card" data-color="red">
+            <div class="stat-card-icon">❌</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Losses</span>
+              <span class="stat-card-value" id="statLosses">0</span>
+            </div>
+          </div>
+          <div class="stat-card" data-color="purple">
+            <div class="stat-card-icon">📊</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Win Rate</span>
+              <span class="stat-card-value" id="statWinRate">0%</span>
+            </div>
+          </div>
+          <div class="stat-card" data-color="orange">
+            <div class="stat-card-icon">💰</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Total Staked</span>
+              <span class="stat-card-value" id="statTotalStaked"
+                >KShs 0.00</span
+              >
+            </div>
+          </div>
+          <div class="stat-card" data-color="teal">
+            <div class="stat-card-icon">🏆</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Total Returns</span>
+              <span class="stat-card-value" id="statTotalReturns"
+                >KShs 0.00</span
+              >
+            </div>
+          </div>
+          <div class="stat-card" data-color="dynamic" id="statNetProfitCard">
+            <div class="stat-card-icon" id="statNetProfitIcon">💵</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">Net Profit</span>
+              <span class="stat-card-value" id="statNetProfit">KShs 0.00</span>
+            </div>
+          </div>
+          <div class="stat-card" data-color="dynamic" id="statROICard">
+            <div class="stat-card-icon" id="statROIIcon">📉</div>
+            <div class="stat-card-body">
+              <span class="stat-card-label">ROI</span>
+              <span class="stat-card-value" id="statROI">0.00%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent bets preview -->
+        <div class="dashboard-recent">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Bets</h2>
+              <a href="#history" class="nav-link-inline" data-section="history"
+                >View all →</a
+              >
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="recentBetsTable">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Sport</th>
+                    <th>Stake</th>
+                    <th>Odds</th>
+                    <th>Result</th>
+                    <th>P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="recentBetsBody">
+                  <tr class="empty-row">
+                    <td colspan="7">
+                      No bets recorded yet.
+                      <a
+                        href="#add-bet"
+                        class="nav-link-inline"
+                        data-section="add-bet"
+                        >Add your first bet →</a
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick sparkline area -->
+        <div class="dashboard-chart-row">
+          <div class="card chart-card-small">
+            <div class="card-header">
+              <h2 class="card-title">Win / Loss Split</h2>
+            </div>
+            <div class="chart-container-small">
+              <canvas id="dashboardPieChart"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card-large">
+            <div class="card-header">
+              <h2 class="card-title">Profit Over Time</h2>
+            </div>
+            <div class="chart-container-small">
+              <canvas id="dashboardLineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────
+         SECTION: ADD BET
+    ───────────────────────────────────────────────────────────── -->
+      <section id="add-bet" class="page-section" aria-label="Add Bet">
+        <div class="section-header">
+          <h1 class="section-title">Add Bet</h1>
+          <p class="section-subtitle">
+            Log a new bet to track your performance
+          </p>
+        </div>
+
+        <div class="card form-card">
+          <form id="betForm" novalidate>
+            <input type="hidden" id="editBetId" value="" />
+
+            <div class="form-grid">
+              <!-- Date -->
+              <div class="form-group">
+                <label for="betDate" class="form-label">
+                  Date <span class="required">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="betDate"
+                  class="form-control"
+                  required
+                  aria-required="true"
+                />
+                <span class="form-error" id="betDateError"></span>
+              </div>
+
+              <!-- Sport / Category -->
+              <div class="form-group">
+                <label for="betSport" class="form-label">
+                  Sport / Category <span class="required">*</span>
+                </label>
+                <select
+                  id="betSport"
+                  class="form-control"
+                  required
+                  aria-required="true"
+                >
+                  <option value="" disabled selected>Select a sport…</option>
+                  <option value="Football">Football</option>
+                  <option value="Basketball">Basketball</option>
+                  <option value="Tennis">Tennis</option>
+                  <option value="Horse Racing">Horse Racing</option>
+                  <option value="Cricket">Cricket</option>
+                  <option value="Boxing">Boxing</option>
+                  <option value="Golf">Golf</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="form-error" id="betSportError"></span>
+              </div>
+
+              <!-- Description -->
+              <div class="form-group form-group--full">
+                <label for="betDescription" class="form-label">
+                  Bet Description <span class="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="betDescription"
+                  class="form-control"
+                  placeholder="e.g. Man Utd to win vs Arsenal"
+                  required
+                  aria-required="true"
+                  maxlength="200"
+                />
+                <span class="form-error" id="betDescriptionError"></span>
+              </div>
+
+              <!-- Stake -->
+              <div class="form-group">
+                <label for="betStake" class="form-label">
+                  Stake <span class="required">*</span>
+                </label>
+                <div class="input-with-prefix">
+                  <span class="input-prefix" id="stakeCurrencyPrefix"
+                    >KShs</span
+                  >
+                  <input
+                    type="number"
+                    id="betStake"
+                    class="form-control"
+                    placeholder="0.00"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    aria-required="true"
+                  />
+                </div>
+                <span class="form-error" id="betStakeError"></span>
+              </div>
+
+              <!-- Odds -->
+              <div class="form-group">
+                <label for="betOdds" class="form-label">
+                  Odds (Decimal) <span class="required">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="betOdds"
+                  class="form-control"
+                  placeholder="e.g. 2.50"
+                  min="1.01"
+                  step="0.01"
+                  required
+                  aria-required="true"
+                />
+                <span class="form-hint"
+                  >Enter decimal odds (e.g. 2.50 = evens, 1.50 = 1/2)</span
+                >
+                <span class="form-error" id="betOddsError"></span>
+              </div>
+
+              <!-- Result -->
+              <div class="form-group">
+                <label for="betResult" class="form-label">
+                  Result <span class="required">*</span>
+                </label>
+                <select
+                  id="betResult"
+                  class="form-control"
+                  required
+                  aria-required="true"
+                >
+                  <option value="" disabled selected>Select result…</option>
+                  <option value="Pending">⏳ Pending</option>
+                  <option value="Win">✅ Win</option>
+                  <option value="Loss">❌ Loss</option>
+                </select>
+                <span class="form-error" id="betResultError"></span>
+              </div>
+
+              <!-- Loss Reason (conditional) -->
+              <div
+                class="form-group"
+                id="lossReasonGroup"
+                style="display: none"
+              >
+                <label for="betLossReason" class="form-label"
+                  >Loss Reason</label
+                >
+                <select id="betLossReason" class="form-control">
+                  <option value="" disabled selected>Why did you lose?</option>
+                  <option value="Poor Odds Selection">
+                    Poor Odds Selection
+                  </option>
+                  <option value="Lack of Research">Lack of Research</option>
+                  <option value="Emotional Betting">Emotional Betting</option>
+                  <option value="Bad Form Analysis">Bad Form Analysis</option>
+                  <option value="Unexpected Events">Unexpected Events</option>
+                  <option value="Overconfidence">Overconfidence</option>
+                  <option value="Chasing Losses">Chasing Losses</option>
+                  <option value="Poor Bankroll Management">
+                    Poor Bankroll Management
+                  </option>
+                  <option value="Injury/Team News Missed">
+                    Injury / Team News Missed
+                  </option>
+                  <option value="Weather Conditions">Weather Conditions</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <!-- Notes -->
+              <div class="form-group form-group--full">
+                <label for="betNotes" class="form-label">Notes</label>
+                <textarea
+                  id="betNotes"
+                  class="form-control form-textarea"
+                  placeholder="Any additional notes about this bet…"
+                  rows="3"
+                  maxlength="500"
+                ></textarea>
+                <span class="form-hint char-count" id="notesCharCount"
+                  >0 / 500</span
+                >
+              </div>
+            </div>
+
+            <!-- Potential return preview -->
+            <div class="bet-preview" id="betPreview">
+              <div class="bet-preview-item">
+                <span>Potential Return</span>
+                <strong id="previewReturn">KShs 0.00</strong>
+              </div>
+              <div class="bet-preview-item">
+                <span>Potential Profit</span>
+                <strong id="previewProfit">KShs 0.00</strong>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="cancelEditBtn"
+                style="display: none"
+              >
+                Cancel Edit
+              </button>
+              <button type="submit" class="btn btn-primary" id="submitBetBtn">
+                <span class="btn-icon">➕</span>
+                Add Bet
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────
+         SECTION: HISTORY
+    ───────────────────────────────────────────────────────────── -->
+      <section id="history" class="page-section" aria-label="History">
+        <div class="section-header">
+          <h1 class="section-title">Bet History</h1>
+          <p class="section-subtitle">All your recorded bets</p>
+        </div>
+
+        <div class="card">
+          <!-- Filters bar -->
+          <div class="filters-bar">
+            <div class="filter-group">
+              <label for="filterResult" class="filter-label"
+                >Filter by Result</label
+              >
+              <div
+                class="filter-pills"
+                role="group"
+                aria-label="Filter by result"
+              >
+                <button class="pill active" data-filter="All">All</button>
+                <button class="pill" data-filter="Win">Wins</button>
+                <button class="pill" data-filter="Loss">Losses</button>
+                <button class="pill" data-filter="Pending">Pending</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <label for="filterSport" class="filter-label">Sport</label>
+              <select id="filterSport" class="form-control form-control--sm">
+                <option value="All">All Sports</option>
+                <option value="Football">Football</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Tennis">Tennis</option>
+                <option value="Horse Racing">Horse Racing</option>
+                <option value="Cricket">Cricket</option>
+                <option value="Boxing">Boxing</option>
+                <option value="Golf">Golf</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="filter-group filter-group--search">
+              <label for="searchBets" class="filter-label">Search</label>
+              <input
+                type="search"
+                id="searchBets"
+                class="form-control form-control--sm"
+                placeholder="Search bets…"
+                aria-label="Search bets"
+              />
+            </div>
+          </div>
+
+          <!-- Summary strip -->
+          <div class="history-summary" id="historySummary">
+            Showing <strong id="historyCount">0</strong> bets
+          </div>
+
+          <!-- Table -->
+          <div class="table-wrapper">
+            <table
+              class="data-table"
+              id="historyTable"
+              aria-label="Bet history"
+            >
+              <thead>
+                <tr>
+                  <th data-sort="date" class="sortable">
+                    Date <span class="sort-icon">↕</span>
+                  </th>
+                  <th data-sort="description" class="sortable">
+                    Description <span class="sort-icon">↕</span>
+                  </th>
+                  <th data-sort="sport" class="sortable">
+                    Sport <span class="sort-icon">↕</span>
+                  </th>
+                  <th data-sort="stake" class="sortable">
+                    Stake <span class="sort-icon">↕</span>
+                  </th>
+                  <th data-sort="odds" class="sortable">
+                    Odds <span class="sort-icon">↕</span>
+                  </th>
+                  <th data-sort="result" class="sortable">
+                    Result <span class="sort-icon">↕</span>
+                  </th>
+                  <th data-sort="pnl" class="sortable">
+                    P&amp;L <span class="sort-icon">↕</span>
+                  </th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr class="empty-row">
+                  <td colspan="8">No bets found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────
+         SECTION: ANALYSIS
+    ───────────────────────────────────────────────────────────── -->
+      <section id="analysis" class="page-section" aria-label="Analysis">
+        <div class="section-header">
+          <h1 class="section-title">Analysis</h1>
+          <p class="section-subtitle">
+            Deep insights into your betting patterns
+          </p>
+        </div>
+
+        <!-- Charts 2×2 grid -->
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Win / Loss Split</h2>
+            </div>
+            <div class="chart-container">
+              <canvas id="pieChart" aria-label="Win loss pie chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Profit Over Time</h2>
+            </div>
+            <div class="chart-container">
+              <canvas
+                id="lineChart"
+                aria-label="Profit over time line chart"
+              ></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Performance by Sport</h2>
+            </div>
+            <div class="chart-container">
+              <canvas
+                id="barChart"
+                aria-label="Performance by category bar chart"
+              ></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Loss Reasons</h2>
+            </div>
+            <div class="chart-container">
+              <canvas
+                id="doughnutChart"
+                aria-label="Loss reasons doughnut chart"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart analysis text -->
+        <div class="card analysis-card">
+          <div class="card-header">
+            <h2 class="card-title">🤖 Smart Analysis &amp; Recommendations</h2>
+          </div>
+          <div id="smartAnalysis" class="smart-analysis">
+            <p class="analysis-placeholder">
+              Add at least 5 bets to unlock personalised recommendations.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────
+         SECTION: SETTINGS
+    ───────────────────────────────────────────────────────────── -->
+      <section id="settings" class="page-section" aria-label="Settings">
+        <div class="section-header">
+          <h1 class="section-title">Settings</h1>
+          <p class="section-subtitle">Customise your tracker</p>
+        </div>
+
+        <div class="settings-grid">
+          <!-- General settings -->
+          <div class="card settings-card">
+            <div class="card-header">
+              <h2 class="card-title">💱 General</h2>
+            </div>
+            <div class="form-group">
+              <label for="currencySymbol" class="form-label"
+                >Currency Symbol</label
+              >
+              <input
+                type="text"
+                id="currencySymbol"
+                class="form-control form-control--sm"
+                placeholder="KShs"
+                maxlength="6"
+              />
+              <span class="form-hint">e.g. KShs, USD, £, €</span>
+            </div>
+            <div class="form-group">
+              <label for="startingBankroll" class="form-label"
+                >Starting Bankroll</label
+              >
+              <div class="input-with-prefix">
+                <span class="input-prefix" id="bankrollCurrencyPrefix"
+                  >KShs</span
+                >
+                <input
+                  type="number"
+                  id="startingBankroll"
+                  class="form-control"
+                  placeholder="1000.00"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+              <span class="form-hint">Used to calculate bankroll growth</span>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="saveSettingsBtn">
+                <span class="btn-icon">💾</span> Save Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Danger zone -->
+          <div class="card settings-card settings-card--danger">
+            <div class="card-header">
+              <h2 class="card-title">⚠️ Danger Zone</h2>
+            </div>
+            <p class="settings-danger-text">
+              This will permanently delete <strong>all</strong> your bet records
+              and reset your settings. This action cannot be undone.
+            </p>
+            <div class="form-actions">
+              <button class="btn btn-danger" id="clearAllDataBtn">
+                🗑️ Clear All Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Export / Import -->
+          <div class="card settings-card">
+            <div class="card-header">
+              <h2 class="card-title">📤 Export &amp; Import</h2>
+            </div>
+            <p class="settings-info-text">
+              Export your data as JSON for backup or import a previous backup.
+            </p>
+            <div class="form-actions export-actions">
+              <button class="btn btn-secondary" id="exportDataBtn">
+                ⬇️ Export JSON
+              </button>
+              <label class="btn btn-secondary" for="importDataFile">
+                ⬆️ Import JSON
+              </label>
+              <input
+                type="file"
+                id="importDataFile"
+                accept=".json"
+                style="display: none"
+              />
+            </div>
+          </div>
+
+          <!-- Stats summary in settings -->
+          <div class="card settings-card">
+            <div class="card-header">
+              <h2 class="card-title">ℹ️ Data Summary</h2>
+            </div>
+            <div class="data-summary">
+              <div class="data-summary-item">
+                <span>Total Bets Logged</span>
+                <strong id="settingsTotalBets">0</strong>
+              </div>
+              <div class="data-summary-item">
+                <span>First Bet Date</span>
+                <strong id="settingsFirstBet">—</strong>
+              </div>
+              <div class="data-summary-item">
+                <span>Last Bet Date</span>
+                <strong id="settingsLastBet">—</strong>
+              </div>
+              <div class="data-summary-item">
+                <span>Starting Bankroll</span>
+                <strong id="settingsBankroll">—</strong>
+              </div>
+              <div class="data-summary-item">
+                <span>Current Bankroll</span>
+                <strong id="settingsCurrentBankroll">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+       MODAL — Confirm Delete / Clear
+  ═══════════════════════════════════════════════════════════════ -->
+    <div
+      class="modal-overlay"
+      id="modalOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+          <button class="modal-close" id="modalClose" aria-label="Close modal">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="modalMessage">Are you sure?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+          <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+       TOAST NOTIFICATION
+  ═══════════════════════════════════════════════════════════════ -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
